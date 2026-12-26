@@ -1,8 +1,13 @@
-// build ddee633935 (2026-12-26T14:46:20Z)
-const CACHE_NAME = 'wd-pwa-ddee633935';
+// build cabe4b0fc8 (2026-12-26T16:44:36Z)
+const CACHE_NAME = 'wd-pwa-cabe4b0fc8';
+const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -19,10 +24,29 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isStatic = /\/(icon-192\.png|icon-512\.png|manifest\.webmanifest)$/.test(url.pathname);
+  if (isStatic) {
+    const netPromise = fetch(req).then((resp) => {
+      if (resp && resp.ok && resp.status === 200 && resp.type === 'basic') {
+        const clone = resp.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+      }
+      return resp;
+    }).catch(() => null);
+    event.waitUntil(netPromise);
+    event.respondWith(
+      caches.match(req).then((cached) =>
+        cached || netPromise.then((fresh) => fresh || new Response('Offline', { status: 503, statusText: 'Offline' }))
+      )
+    );
+    return;
+  }
+
+  const netReq = req.mode === 'navigate' ? req.url : req;
   event.respondWith(
-    fetch(req.url, { cache: 'no-store' })
+    fetch(netReq, { cache: 'no-store' })
       .then((resp) => {
-        if (resp && resp.ok && resp.status === 200) {
+        if (resp && resp.ok && resp.status === 200 && resp.type === 'basic') {
           const clone = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
         }

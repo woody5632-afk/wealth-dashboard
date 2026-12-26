@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="資產總覽" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" href="./icon-192.png" />
 <link rel="apple-touch-icon" href="./icon-192.png" />
 <style id="gate-styles">
   *, *::before, *::after { box-sizing: border-box; }
@@ -23,18 +24,29 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang HK", "Microsoft JhengHei UI", "Noto Sans TC", sans-serif;
     -webkit-font-smoothing: antialiased;
   }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
   .gate-wrap {
     min-height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+    padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   }
   .gate-card {
     width: min(360px, 100%);
     background: #1e2329;
     border: 1px solid #2b3139;
-    border-radius: 16px;
+    border-radius: 14px;
     padding: 28px 24px 24px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
   }
@@ -47,7 +59,7 @@
   .gate-logo {
     width: 40px;
     height: 40px;
-    border-radius: 10px;
+    border-radius: 8px;
     background: #0b0e11;
     border: 1px solid #2b3139;
     display: flex;
@@ -63,7 +75,7 @@
   }
   .gate-sub {
     font-size: 13px;
-    color: #848e9c;
+    color: #9aa3b2;
     margin-top: 2px;
   }
   .gate-field {
@@ -72,28 +84,29 @@
   }
   .gate-input {
     width: 100%;
-    padding: 13px 44px 13px 14px;
-    border-radius: 10px;
-    border: 1px solid #3c444f;
+    padding: 13px 48px 13px 14px;
+    border-radius: 8px;
+    border: 1px solid #4f5866;
     background: #161a1e;
     color: #eaecef;
     font-size: 16px;
     outline: none;
-    transition: border-color 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
   }
   .gate-input:focus {
     border-color: #fcd535;
+    box-shadow: 0 0 0 2px rgba(252, 213, 53, 0.18);
   }
   .gate-eye {
     position: absolute;
-    right: 6px;
+    right: 4px;
     top: 50%;
     transform: translateY(-50%);
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     border: 0;
     background: transparent;
-    color: #848e9c;
+    color: #9aa3b2;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -111,6 +124,7 @@
     margin-bottom: 16px;
     cursor: pointer;
     user-select: none;
+    border-radius: 4px;
   }
   .gate-remember input {
     width: 16px;
@@ -122,7 +136,7 @@
     width: 100%;
     padding: 13px 16px;
     border: 0;
-    border-radius: 10px;
+    border-radius: 8px;
     background: #fcd535;
     color: #181a20;
     font-size: 15px;
@@ -132,14 +146,25 @@
   }
   .gate-btn:hover { background: #f0b90b; }
   .gate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .gate-eye:focus-visible,
+  .gate-btn:focus-visible,
+  #gateRemember:focus-visible,
+  .gate-remember:focus-visible {
+    outline: 2px solid #fcd535;
+    outline-offset: 2px;
+  }
   .gate-msg {
     margin-top: 12px;
     min-height: 20px;
     font-size: 13px;
     text-align: center;
-    color: #848e9c;
+    color: #9aa3b2;
   }
-  .gate-msg.err { color: #f6465d; }
+  .gate-msg.err { color: #ff6b7e; }
+  @media (pointer: coarse) {
+    .gate-eye { width: 44px; height: 44px; }
+    .gate-input { padding-right: 52px; }
+  }
 </style>
 </head>
 <body>
@@ -158,6 +183,7 @@
       </div>
     </div>
     <div class="gate-field">
+      <label for="gatePw" class="sr-only">解鎖密碼</label>
       <input
         id="gatePw"
         class="gate-input"
@@ -167,24 +193,31 @@
         placeholder="輸入密碼"
         required
       />
-      <button type="button" class="gate-eye" id="gateEye" aria-label="顯示或隱藏密碼">
-        <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" class="gate-eye" id="gateEye" aria-label="顯示或隱藏密碼" aria-pressed="false">
+        <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
           <circle cx="12" cy="12" r="3"/>
         </svg>
       </button>
     </div>
-    <label class="gate-remember">
+    <label class="gate-remember" for="gateRemember">
       <input id="gateRemember" type="checkbox" checked />
       <span>記住此裝置</span>
     </label>
     <button type="submit" class="gate-btn" id="gateBtn">解鎖</button>
-    <div class="gate-msg" id="gateMsg"></div>
+    <div class="gate-msg" id="gateMsg" role="status" aria-live="polite"></div>
   </form>
 </div>
 <script>
 (function () {
-  const PW_KEY = 'wd_vault_pw_v2';
+  const LEGACY_PW_KEY = 'wd_vault_pw_v2';
+  const DATA_STORAGE_KEY = 'wealth_dashboard_v6_full_2021_2026';
+  const IDB_NAME = 'wd_vault_db';
+  const IDB_STORE = 'keys';
+  const IDB_KEY = 'pbkdf2_base';
+  const MIN_ITER = 100000;
+  const MAX_ITER = 2000000;
+
   const b64ToBytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 
   const form = document.getElementById('gateForm');
@@ -193,15 +226,90 @@
   const rememberBox = document.getElementById('gateRemember');
   const submitBtn = document.getElementById('gateBtn');
   const msgEl = document.getElementById('gateMsg');
+  let isUnlocking = false;
+
+  // Purge any legacy plaintext password immediately
+  try { localStorage.removeItem(LEGACY_PW_KEY); } catch (_) {}
 
   function setMsg(text, isErr) {
     msgEl.textContent = text || '';
     msgEl.className = isErr ? 'gate-msg err' : 'gate-msg';
   }
 
+  function idbOpen() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') {
+        reject(new Error('NO_IDB'));
+        return;
+      }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('IDB_OPEN_ERR'));
+    });
+  }
+
+  async function idbGetKey() {
+    let db = null;
+    try {
+      db = await idbOpen();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (_) {
+      return null;
+    } finally {
+      if (db) { try { db.close(); } catch (_) {} }
+    }
+  }
+
+  async function idbPutKey(cryptoKey) {
+    let db = null;
+    try {
+      db = await idbOpen();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(cryptoKey, IDB_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    } catch (_) {
+    } finally {
+      if (db) { try { db.close(); } catch (_) {} }
+    }
+  }
+
+  async function idbDeleteKey() {
+    let db = null;
+    try {
+      db = await idbOpen();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(IDB_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    } catch (_) {
+    } finally {
+      if (db) { try { db.close(); } catch (_) {} }
+    }
+  }
+
   eyeBtn.addEventListener('click', () => {
     const show = pwInput.type === 'password';
     pwInput.type = show ? 'text' : 'password';
+    eyeBtn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    eyeBtn.setAttribute('aria-label', show ? '隱藏密碼' : '顯示密碼');
   });
 
   async function gunzipToText(buf) {
@@ -212,45 +320,59 @@
     return await new Response(stream).text();
   }
 
-  function loadPdfJsAsync() {
-    if (window.pdfjsLib) return;
-    const s = document.createElement('script');
-    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-    s.async = true;
-    s.onload = () => {
-      if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-          'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-      }
-    };
-    document.head.appendChild(s);
-  }
-
   function mountControlPill() {
     const pill = document.createElement('div');
     pill.id = 'pwa-control-pill';
     pill.innerHTML =
-      '<button type="button" id="pwaBtnRefresh" title="檢查更新並重新載入" aria-label="重新載入">↻</button>' +
-      '<button type="button" id="pwaBtnLock" title="鎖定並清除已儲存密碼" aria-label="鎖定">🔒</button>';
+      '<button type="button" id="pwaBtnRefresh" title="檢查更新並重新載入" aria-label="重新載入"><span aria-hidden="true">↻</span></button>' +
+      '<button type="button" id="pwaBtnLock" title="鎖定並清除已儲存金鑰與快取資料" aria-label="鎖定"><span aria-hidden="true">🔒</span></button>';
     document.body.appendChild(pill);
 
     document.getElementById('pwaBtnRefresh').addEventListener('click', async () => {
       try {
         if ('serviceWorker' in navigator) {
           const reg = await navigator.serviceWorker.getRegistration();
-          if (reg) await reg.update();
+          if (reg) {
+            await reg.update();
+            const pending = reg.installing || reg.waiting;
+            if (pending) {
+              await new Promise((resolve) => {
+                let done = false;
+                let timer = null;
+                const onState = () => {
+                  if (pending.state === 'activated' || pending.state === 'redundant') finish();
+                };
+                const finish = () => {
+                  if (done) return;
+                  done = true;
+                  if (timer !== null) clearTimeout(timer);
+                  navigator.serviceWorker.removeEventListener('controllerchange', finish);
+                  pending.removeEventListener('statechange', onState);
+                  resolve();
+                };
+                timer = setTimeout(finish, 3000);
+                navigator.serviceWorker.addEventListener('controllerchange', finish);
+                pending.addEventListener('statechange', onState);
+                onState();
+              });
+            }
+          }
         }
       } catch (_) {}
       location.reload();
     });
 
-    document.getElementById('pwaBtnLock').addEventListener('click', () => {
-      try { localStorage.removeItem(PW_KEY); } catch (_) {}
+    document.getElementById('pwaBtnLock').addEventListener('click', async () => {
+      await idbDeleteKey();
+      try { localStorage.removeItem(LEGACY_PW_KEY); } catch (_) {}
+      try { localStorage.removeItem(DATA_STORAGE_KEY); } catch (_) {}
       location.reload();
     });
   }
 
-  async function unlock(pw, remember) {
+  async function unlock(pw, remember, existingKm) {
+    if (isUnlocking) return;
+    isUnlocking = true;
     submitBtn.disabled = true;
     setMsg('正在解密載入…', false);
 
@@ -259,6 +381,7 @@
       resp = await fetch('./vault.enc.json', { cache: 'no-store' });
       if (!resp.ok) throw new Error('HTTP_' + resp.status);
     } catch (e) {
+      isUnlocking = false;
       submitBtn.disabled = false;
       setMsg('無法載入資料，請檢查網絡', true);
       return;
@@ -268,20 +391,43 @@
     try {
       j = await resp.json();
     } catch (e) {
+      isUnlocking = false;
       submitBtn.disabled = false;
       setMsg('無法載入資料，請檢查網絡', true);
       return;
     }
 
+    const validMeta =
+      j &&
+      typeof j === 'object' &&
+      Number.isInteger(j.iter) &&
+      j.iter >= MIN_ITER &&
+      j.iter <= MAX_ITER &&
+      typeof j.salt === 'string' && j.salt.length > 0 &&
+      typeof j.iv === 'string' && j.iv.length > 0 &&
+      typeof j.ct === 'string' && j.ct.length > 0;
+    if (!validMeta) {
+      isUnlocking = false;
+      submitBtn.disabled = false;
+      setMsg('加密資料格式無效，請稍後再試', true);
+      return;
+    }
+
+    let km = existingKm || null;
     let vault;
     try {
-      const km = await crypto.subtle.importKey(
-        'raw',
-        new TextEncoder().encode(pw),
-        'PBKDF2',
-        false,
-        ['deriveKey']
-      );
+      if (typeof crypto === 'undefined' || !crypto.subtle) {
+        throw new Error('NO_WEBCRYPTO');
+      }
+      if (!km) {
+        km = await crypto.subtle.importKey(
+          'raw',
+          new TextEncoder().encode(pw),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+      }
       const key = await crypto.subtle.deriveKey(
         { name: 'PBKDF2', salt: b64ToBytes(j.salt), iterations: j.iter, hash: 'SHA-256' },
         km,
@@ -297,9 +443,13 @@
       const jsonText = await gunzipToText(pt);
       vault = JSON.parse(jsonText);
     } catch (e) {
+      isUnlocking = false;
       submitBtn.disabled = false;
-      try { localStorage.removeItem(PW_KEY); } catch (_) {}
-      if (e && e.name === 'OperationError') {
+      try { localStorage.removeItem(LEGACY_PW_KEY); } catch (_) {}
+      if (existingKm) {
+        await idbDeleteKey();
+        setMsg('已儲存的解鎖金鑰已失效，請重新輸入密碼', true);
+      } else if (e && e.name === 'OperationError') {
         setMsg('密碼錯誤，請再試', true);
       } else {
         setMsg('密碼錯誤或瀏覽器不支援解密', true);
@@ -309,12 +459,13 @@
       return;
     }
 
-    try {
-      if (remember) localStorage.setItem(PW_KEY, pw);
-      else localStorage.removeItem(PW_KEY);
-    } catch (_) {}
+    try { localStorage.removeItem(LEGACY_PW_KEY); } catch (_) {}
+    if (remember) {
+      if (!existingKm) await idbPutKey(km);
+    } else {
+      await idbDeleteKey();
+    }
 
-    loadPdfJsAsync();
     document.title = vault.title || '資產總覽';
 
     const gateStyles = document.getElementById('gate-styles');
@@ -322,21 +473,21 @@
 
     const styleEl = document.createElement('style');
     styleEl.id = 'app-styles';
-    styleEl.textContent =
-      vault.styles +
-      '
-body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
-' +
-      '#pwa-control-pill { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 9999; display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(30, 35, 41, 0.88); border: 1px solid #3c444f; backdrop-filter: blur(8px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
-' +
-      '#pwa-control-pill button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #2b3139; color: #eaecef; font-size: 15px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
-' +
-      '#pwa-control-pill button:active { transform: scale(0.94); background: #363d47; }
-';
+    styleEl.textContent = [
+      vault.styles,
+      '#pwa-control-pill { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 40; display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: rgba(30, 35, 41, 0.88); border: 1px solid #4f5866; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); transition: opacity 0.15s ease; }',
+      'body.overlay-open #pwa-control-pill, body:has(.drawer-backdrop.open) #pwa-control-pill, body:has(.modal-backdrop.open) #pwa-control-pill { opacity: 0; pointer-events: none; }',
+      '#pwa-control-pill button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: #2b3139; color: #eaecef; font-size: 16px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }',
+      '#pwa-control-pill button:active { transform: scale(0.94); background: #363d47; }',
+      '#pwa-control-pill button:focus-visible { outline: 2px solid #fcd535; outline-offset: 2px; }',
+      '@media (pointer: coarse) { #pwa-control-pill button { width: 44px; height: 44px; } }'
+    ].join('\n');
     document.head.appendChild(styleEl);
 
     document.body.innerHTML = vault.bodyHtml;
     mountControlPill();
+
+    window.__WD_EPHEMERAL__ = !remember;
 
     const dataScript = document.createElement('script');
     dataScript.id = 'app-data';
@@ -351,24 +502,24 @@ body { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inse
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const pw = pwInput.value.trim();
-    if (!pw) {
+    if (isUnlocking) return;
+    const pw = pwInput.value;
+    if (!pw || pw.length === 0) {
       setMsg('請輸入密碼', true);
       return;
     }
-    unlock(pw, rememberBox.checked);
+    unlock(pw, rememberBox.checked, null);
   });
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').then((r) => r.update()).catch(() => {});
   }
 
-  let saved = null;
-  try { saved = localStorage.getItem(PW_KEY); } catch (_) {}
-  if (saved) {
-    pwInput.value = saved;
-    unlock(saved, true);
-  }
+  idbGetKey().then((savedKm) => {
+    if (savedKm) {
+      unlock(null, true, savedKm);
+    }
+  });
 })();
 </script>
 </body>

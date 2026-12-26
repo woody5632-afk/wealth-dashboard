@@ -1,5 +1,5 @@
-// build 2d6887d8b5 (2026-12-20T17:16:22Z)
-const CACHE_NAME = 'wd-pwa-2d6887d8b5';
+// build ddee633935 (2026-12-26T14:46:20Z)
+const CACHE_NAME = 'wd-pwa-ddee633935';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

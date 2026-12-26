@@ -1,5 +1,5 @@
-// build 6917cbf067 (2026-12-26T17:14:38Z)
-const CACHE_NAME = 'wd-pwa-6917cbf067';
+// build 2c1214533d (2026-12-26T20:26:38Z)
+const CACHE_NAME = 'wd-pwa-2c1214533d';
 const PRECACHE_URLS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
